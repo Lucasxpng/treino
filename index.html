@@ -32,8 +32,8 @@ h1,h2,p{margin:0}
 .rabo{transform-origin:70px 90px;animation:rabo 3s ease-in-out infinite alternate}
 .jardim{background:var(--so);border-radius:28px;padding:14px 14px 12px;margin-bottom:12px}
 h1{font-size:23px;font-weight:800;line-height:1.2}.msg{color:var(--mu);margin-top:2px}
-.canteiro{display:flex;justify-content:space-around;align-items:flex-end;margin-top:6px}
-.canteiro button{flex:1;min-width:0;height:60px;padding:0;display:flex;align-items:flex-end;justify-content:center}
+.canteiro{display:flex;flex-wrap:wrap;justify-content:space-around;align-items:flex-end;margin-top:6px}
+.canteiro button{flex:1 0 44px;height:60px;padding:0;display:flex;align-items:flex-end;justify-content:center}
 .canteiro svg{width:100%;max-width:52px;max-height:56px}
 .flor{animation:abre .6s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 100%}
 .terra{height:8px;border-radius:4px;background:var(--cd);overflow:hidden}.terra i{display:block;height:100%;background:var(--leaf);transition:width .5s}
@@ -254,8 +254,9 @@ $$('.card').forEach(c=>{
     s[key]=[[d,v],...h].slice(0,3);i.value='';delete s[i.id];save();historico(c);pinta(c);return v};
   const salvar=()=>{const v=guarda();av.textContent=v?`Anotado: ${txtCarga(v)}. Você está ficando forte 💪`:'Digite a carga ou use − e +';falar(av.textContent)};
   i.value=s[i.id]||'';
-  i.oninput=()=>{s[i.id]=i.value;av.textContent='';save()};
-  i.onkeydown=ev=>{if(ev.key==='Enter'){salvar();i.blur()}};
+  let digitou=false; /* rascunho de outra visita não é salvo sozinho */
+  i.oninput=()=>{digitou=true;s[i.id]=i.value;av.textContent='';save()};
+  i.onkeydown=ev=>{if(ev.key==='Enter'){salvar();$('.salvar',c).focus({preventScroll:true})}};
   $('.salvar',c).onclick=salvar;
   $$('.passo>button',c).forEach(b=>b.onclick=()=>{
     const h=ultima(id),base=parseFloat(String(limpo()||(h?h[1]:0)).replace(',','.'))||0;
@@ -267,7 +268,7 @@ $$('.card').forEach(c=>{
     const tudo=k===$$('.series button',c).length;$('.done',c).classList.toggle('pronto',tudo);
     falar(tudo?'Todas as séries feitas. Pode florescer':`${k} ${k===1?'série feita':'séries feitas'}`)});
   $('.done',c).onclick=()=>{
-    const ok=!s['d'+id];if(ok)guarda();s['d'+id]=ok;save();pinta(c);jardim(sec);av.textContent='';
+    const ok=!s['d'+id];if(ok&&digitou)guarda();s['d'+id]=ok;save();pinta(c);jardim(sec);av.textContent='';
     falar($('.msg',sec).textContent);
     if(!ok)return;
     petalas($('.done',c),feitos(sec)===$$('.card',sec).length?40:14);
